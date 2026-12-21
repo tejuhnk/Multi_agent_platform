@@ -1,0 +1,3 @@
+﻿Γùç injected env (3) from .env // tip: Γîÿ enable debugging { debug: true }
+db connected
+SERVICEORDERRESULT OK 310

@@ -1,0 +1,52 @@
+[
+  {
+    "label": "T1 Chat history recall",
+    "status": "PASS",
+    "detail": "Your project is called **CortexAI**."
+  },
+  {
+    "label": "T2 PDF artifact reuse",
+    "status": "PASS",
+    "detail": "s3Key1=pdf-1797796283527.pdf s3Key2=pdf-1797796311686.pdf idSame=true"
+  },
+  {
+    "label": "T3 PPT artifact reuse",
+    "status": "PASS",
+    "detail": "s3Key1=ppt-1797796335051.pptx s3Key2=ppt-1797796383466.pptx"
+  },
+  {
+    "label": "T4 Coding artifact reuse",
+    "status": "PASS",
+    "detail": "files1=3 files2=3 idSame=true"
+  },
+  {
+    "label": "T5 Uploaded PDF reuse (Qdrant)",
+    "status": "PASS",
+    "detail": "first=true followup=true metaPersisted=true"
+  },
+  {
+    "label": "T6 Uploaded image reuse",
+    "status": "PASS",
+    "detail": "first=true followup=true meta=true"
+  },
+  {
+    "label": "T7 Vision artifact reuse",
+    "status": "FAIL",
+    "detail": "s3Key1=image-1797796567508.png s3Key2=undefined"
+  },
+  {
+    "label": "T8 Search context follow-up",
+    "status": "PASS",
+    "detail": "LangGraph is a framework for building stateful, multi-agent AI workflows that extend LangChain by enabling complex contr"
+  },
+  {
+    "label": "T9 User isolation (context)",
+    "status": "PASS",
+    "detail": "status=403"
+  },
+  {
+    "label": "T10 Conversation isolation",
+    "status": "PASS",
+    "detail": "artifactInB=true answer=\"# PDF Generated\n\n**Chapter 5: Implementation and Deployment**\n\n\n\n📥 [Download PDF](https://cortexai-\""
+  }
+]

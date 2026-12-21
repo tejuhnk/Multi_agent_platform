@@ -1,0 +1,39 @@
+[
+  {
+    "label": "Chat Agent",
+    "status": "PASS"
+  },
+  {
+    "label": "Search Agent (Tavily)",
+    "status": "PASS"
+  },
+  {
+    "label": "Coding Agent (explanation)",
+    "status": "PASS"
+  },
+  {
+    "label": "Coding Agent (generation)",
+    "status": "PASS"
+  },
+  {
+    "label": "PDF Agent",
+    "status": "PASS"
+  },
+  {
+    "label": "PPT Agent",
+    "status": "PASS"
+  },
+  {
+    "label": "Vision Agent (image generation)",
+    "status": "FAIL",
+    "detail": "answer must contain an image URL"
+  },
+  {
+    "label": "PDF RAG Agent",
+    "status": "PASS"
+  },
+  {
+    "label": "Image Analyzer Agent",
+    "status": "PASS"
+  }
+]
