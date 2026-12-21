@@ -94,6 +94,65 @@ flowchart LR
 
 ---
 
+## 🔄 End-to-End Request Lifecycle (LangGraph + Microservices)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant FE as React 19 + Redux
+    participant GW as API Gateway :8000
+    participant R as Redis
+    participant AG as Agent Service :8003
+    participant CH as Chat Service :8002
+    participant AU as Auth Service :8001
+    participant DB as S3 / Qdrant / LLMs
+
+    User->>FE: Send prompt (+ optional PDF / Image)
+    FE->>GW: POST /api/agent (httpOnly session cookie)
+    GW->>R: Validate session-${sessionId}
+    GW->>AG: Proxy with trusted x-user-id header
+    AG->>CH: GET /get-context/:conversationId (x-user-id)
+    CH-->>AG: Last 20 messages + artifacts + fileMeta (ownership checked)
+    AG->>AG: LangGraph: contextLoader → router → specialist agent
+    AG->>DB: Search / Embed / Generate / Upload artifact
+    AG->>AU: POST /deduct-credits (service-to-service)
+    AG->>CH: POST /save-message (user + assistant + artifacts)
+    AG-->>FE: Structured response (answer, images[], artifacts[])
+```
+
+---
+
+## 🛡️ Security, Multi-Tenant Isolation & Resilience
+
+| Dimension | Implementation |
+|---|---|
+| **Zero-Trust Identity** | Frontend never sends a `userId`. The Gateway derives `x-user-id` exclusively from the verified server-side Redis session (`httpOnly`, `SameSite=strict`). |
+| **Internal Route Hardening** | Privileged Auth endpoints (`/update-plan`, `/deduct-credits`) are blocked (`403`) at the Gateway and reachable only service-to-service. |
+| **Fail-Closed Ownership** | `Chat Service` rejects `get-messages`, `get-context`, and `update-conversation` with `403` if `userId` or `conversation.userId` is missing or mismatched. |
+| **Frontend State Isolation** | Logout awaits session invalidation, wipes all Redux slices (`user`, `conversations`, `selectedConversation`, `messages`, `artifacts`, `draft`), and cancels stale in-flight fetches on account switch. |
+| **Startup Readiness Gate** | `Auth Service` awaits the initial MongoDB Atlas connection (with exponential backoff) before accepting HTTP traffic and handles post-startup disconnects gracefully. |
+| **RAG Fault Tolerance** | `PDF RAG Agent` reuses active Qdrant collections on follow-ups and automatically falls back to re-indexing from the persisted AWS S3 PDF copy if a collection is unavailable. |
+| **Media & LLM Resilience** | `Vision Agent` degrades gracefully to the previous conversation image on upstream failure; all agents use `invokeWithRetry` for transient LLM errors. |
+
+---
+
+## 📡 Core API Surface (via Gateway `:8000`)
+
+| Endpoint | Method | Access | Purpose |
+|---|---|---|---|
+| `/api/auth/login` | `POST` | Public | Verify Firebase ID token, create user & Redis session cookie |
+| `/api/auth/logout` | `GET` | Public | Invalidate Redis session & clear cookie |
+| `/api/me` | `GET` | Protected | Return authenticated user profile & credits |
+| `/api/chat/create-conversation` | `GET` | Protected | Create a user-scoped conversation |
+| `/api/chat/get-conversations` | `GET` | Protected | List authenticated user's conversations |
+| `/api/chat/get-messages/:id` | `GET` | Protected | Fetch messages (fail-closed ownership check) |
+| `/api/chat/update-conversation` | `POST` | Protected | Update conversation title (ownership check) |
+| `/api/agent` | `POST` | Protected | Invoke LangGraph multi-agent workflow |
+| `/api/billing/*` | `*` | Protected | Create & verify Razorpay credit pack orders |
+
+---
+
 ## 🛠️ Tech Stack
 
 **Frontend**
